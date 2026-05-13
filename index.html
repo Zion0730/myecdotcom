@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苗栗優選 | Miaoli Select</title>
+    <!-- 引入 Google Fonts: Noto Serif TC (標題) 與 Noto Sans TC (內文) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* 大地色系色板 */
+            --bg-base: #F9F8F4;        /* 米白色 */
+            --color-primary: #4A5D4E;  /* 深苔蘚綠 */
+            --color-secondary: #8D6E63;/* 溫暖木質棕 */
+            --color-text-dark: #2C3E2D;/* 深色文字 */
+            --color-text-light: #666666;/* 淺色文字 */
+            --color-white: #FFFFFF;
+            --color-border: #E0DCD3;
+            --color-overlay: rgba(0, 0, 0, 0.4);
+            
+            /* 字體設定 */
+            --font-serif: 'Noto Serif TC', serif;
+            --font-sans: 'Noto Sans TC', sans-serif;
+            
+            /* 轉場速度 */
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            color: var(--color-text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6, .serif {
+            font-family: var(--font-serif);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 0;
+            transition: background-color var(--transition-speed), padding var(--transition-speed), box-shadow var(--transition-speed);
+            z-index: 100;
+        }
+
+        .navbar.scrolled {
+            background-color: rgba(249, 248, 244, 0.95);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-primary);
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none; /* 手機版隱藏選單，保持極簡 */
+            }
+        }
+
+        .nav-links a {
+            font-size: 15px;
+            color: var(--color-text-dark);
+            transition: color var(--transition-speed);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--color-primary);
+            transition: width var(--transition-speed);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cart-icon-wrapper {
+            position: relative;
+            cursor: pointer;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: var(--color-secondary);
+            color: var(--color-white);
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cart-count.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .hero {
+            height: 100vh;
+            background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1523730205978-59fd1b2965e3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--color-white);
+            padding-top: 60px; /* Offset for navbar */
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 600;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s ease forwards 0.5s;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s ease forwards 0.8s;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-products {
+            padding: 100px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .section-title p {
+            color: var(--color-text-light);
+            font-size: 1.1rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .product-card {
+            background-color: var(--color-white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        }
+
+        .product-image-wrapper {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.08);
+        }
+
+        .product-category {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: var(--color-secondary);
+            padding: 4px 12px;
+            font-size: 12px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .product-info {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-name {
+            font-size: 1.4rem;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+        }
+
+        .product-desc {
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .product-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            border-top: 1px solid var(--color-border);
+            padding-top: 20px;
+        }
+
+        .product-price {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-secondary);
+            font-family: var(--font-serif);
+        }
+
+        .btn-add-cart {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: background-color var(--transition-speed);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add-cart:hover {
+            background-color: #38483B;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--color-overlay);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-speed);
+            backdrop-filter: blur(2px);
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 400px;
+            max-width: 100vw;
+            height: 100vh;
+            background-color: var(--color-white);
+            z-index: 999;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h3 {
+            font-size: 1.5rem;
+            color: var(--color-primary);
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--color-text-light);
+            cursor: pointer;
+            transition: color var(--transition-speed);
+        }
+
+        .btn-close:hover {
+            color: var(--color-primary);
+        }
+
+        .cart-body {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        /* 隱藏捲軸 */
+        .cart-body::-webkit-scrollbar { width: 6px; }
+        .cart-body::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 4px; }
+
+        .empty-cart {
+            text-align: center;
+            color: var(--color-text-light);
+            margin-top: 50px;
+            font-style: italic;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed var(--color-border);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cart-item-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-text-dark);
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: var(--color-secondary);
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .qty-btn {
+            width: 25px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f5f5f5;
+            color: var(--color-text-dark);
+            font-size: 14px;
+        }
+
+        .qty-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .qty-display {
+            width: 30px;
+            text-align: center;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .btn-remove {
+            color: #d9534f;
+            font-size: 0.85rem;
+            text-decoration: underline;
+        }
+
+        .cart-footer {
+            padding: 25px;
+            border-top: 1px solid var(--color-border);
+            background-color: #fbfbfb;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-text-dark);
+        }
+
+        .cart-total span:last-child {
+            color: var(--color-primary);
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            background-color: var(--color-secondary);
+            color: var(--color-white);
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: background-color var(--transition-speed);
+        }
+
+        .btn-checkout:hover {
+            background-color: #7A5C52;
+        }
+
+        footer {
+            background-color: var(--color-primary);
+            color: rgba(255,255,255,0.8);
+            padding: 60px 0 30px;
+            text-align: center;
+        }
+
+        .footer-content {
+            margin-bottom: 30px;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            color: var(--color-white);
+            margin-bottom: 15px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .footer-links a {
+            color: var(--color-white);
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .footer-links a:hover {
+            opacity: 1;
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-size: 0.95rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo serif">
+                <!-- SVG Leaf Icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                </svg>
+                苗栗優選
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#home">首頁</a></li>
+                <li><a href="#products">在地選品</a></li>
+                <li><a href="#about">關於我們</a></li>
+            </ul>
+
+            <div class="cart-icon-wrapper" id="cart-icon">
+                <!-- SVG Shopping Bag Icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                    <path d="M3 6h18"></path>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <div class="cart-count" id="cart-badge">0</div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="serif">山城裡的純粹滋味</h1>
+                <p>嚴選苗栗在地農產與工藝，品味最真實的大地餽贈</p>
+                <button class="btn-checkout" style="width: auto; padding: 12px 30px; display: inline-block;" onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})">
+                    探索選品
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-products" id="products">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif">在地選品</h2>
+                <p>用心栽培的農作，傳承百年的手藝</p>
+            </div>
+            
+            <div class="product-grid" id="product-list">
+                <!-- 產品卡片將由 JavaScript 動態生成 -->
+            </div>
+        </div>
+    </section>
+
+    <div class="cart-overlay" id="cart-overlay"></div>
+    <aside class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3 class="serif">
+                <!-- SVG Bag -->
+                <svg width="20" height="20" style="display:inline; margin-right:8px; vertical-align:text-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                    <path d="M3 6h18"></path>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                購物車
+            </h3>
+            <button class="btn-close" id="close-cart">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+
+        <div class="cart-body" id="cart-items-container">
+            <div class="empty-cart">
+                您的購物車是空的，快去挑選喜歡的商品吧！
+            </div>
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>小計：</span>
+                <span id="cart-total-price">NT$ 0</span>
+            </div>
+            <button class="btn-checkout" onclick="checkout()">前往結帳</button>
+        </div>
+    </aside>
+
+    <footer id="about">
+        <div class="container">
+            <div class="footer-content">
+                <h2 class="footer-logo serif">苗栗優選 Miaoli Select</h2>
+                <p>以極簡美學，傳遞山城裡的純粹美好。<br>我們致力於發掘在地小農與文創工藝，讓優質產品被更多人看見。</p>
+                <div class="footer-links">
+                    <a href="#">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                    </a>
+                    <a href="#">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    <a href="#">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2026 Miaoli Select. All rights reserved. <br>
+                <small>此為前端概念展示專案，不包含真實交易功能。</small>
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // --- 產品資料 ---
+        const productsData = [
+            {
+                id: 1,
+                name: '獅潭酸柑茶',
+                category: '在地茶飲',
+                price: 850,
+                desc: '傳承客家古法，將茶葉塞入虎頭柑中，歷經九蒸九曬，茶湯溫潤回甘。',
+                image: 'https://images.unsplash.com/photo-1576092762791-dd9e2220abd4?w=800&q=80'
+            },
+            {
+                id: 2,
+                name: '銅鑼杭菊',
+                category: '自然農作',
+                price: 350,
+                desc: '每年十一月綻放的初雪，無毒栽種，朵朵手工採摘，清肝明目香氣淡雅。',
+                image: 'https://images.unsplash.com/photo-1567113463300-102a7eb3cb26?w=800&q=80'
+            },
+            {
+                id: 3,
+                name: '南庄桂花釀',
+                category: '手作蜜製',
+                price: 420,
+                desc: '嚴選南庄無毒桂花與純正蜂蜜熬製，花香濃郁，是泡茶、沾醬的絕佳搭配。',
+                image: 'https://images.unsplash.com/photo-1587049352847-4d4b1ed7480a?w=800&q=80'
+            },
+            {
+                id: 4,
+                name: '三義柴燒陶杯',
+                category: '文創工藝',
+                price: 1200,
+                desc: '老陶師親手拉胚，經五天四夜高溫柴燒，落灰自然成釉，每一個都是獨一無二。',
+                image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=800&q=80'
+            },
+            {
+                id: 5,
+                name: '公館紅棗乾',
+                category: '自然農作',
+                price: 280,
+                desc: '全台唯一紅棗產區，果肉厚實飽滿，天然日曬無添加，保留最原始的香甜。',
+                image: 'https://images.unsplash.com/photo-1596422846543-7ec351e55607?w=800&q=80'
+            },
+            {
+                id: 6,
+                name: '大湖草莓果醬',
+                category: '手作蜜製',
+                price: 320,
+                desc: '採用大湖頂級草莓，低糖慢熬保留果肉顆粒，無人工色素與防腐劑。',
+                image: 'https://images.unsplash.com/photo-1581622558667-3419a8dc5f83?w=800&q=80'
+            }
+        ];
+
+        // 購物車狀態
+        let cart = [];
+
+        // DOM 元素
+        const productListEl = document.getElementById('product-list');
+        const cartSidebarEl = document.getElementById('cart-sidebar');
+        const cartOverlayEl = document.getElementById('cart-overlay');
+        const cartItemsContainerEl = document.getElementById('cart-items-container');
+        const cartTotalPriceEl = document.getElementById('cart-total-price');
+        const cartBadgeEl = document.getElementById('cart-badge');
+        const navbarEl = document.getElementById('navbar');
+
+        // 初始化
+        function init() {
+            renderProducts();
+            setupEventListeners();
+        }
+
+        // 渲染商品列表
+        function renderProducts() {
+            productListEl.innerHTML = '';
+            productsData.forEach(product => {
+                const formatPrice = new Intl.NumberFormat('zh-TW').format(product.price);
+                
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image-wrapper">
+                        <span class="product-category">${product.category}</span>
+                        <img src="${product.image}" alt="${product.name}" class="product-image" loading="lazy">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name serif">${product.name}</h3>
+                        <p class="product-desc">${product.desc}</p>
+                        <div class="product-bottom">
+                            <span class="product-price">NT$ ${formatPrice}</span>
+                            <button class="btn-add-cart" onclick="addToCart(${product.id})">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                加入
+                            </button>
+                        </div>
+                    </div>
+                `;
+                productListEl.appendChild(card);
+            });
+        }
+
+        function setupEventListeners() {
+            // 導覽列滾動效果
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbarEl.classList.add('scrolled');
+                } else {
+                    navbarEl.classList.remove('scrolled');
+                }
+            });
+
+            // 開啟/關閉購物車
+            document.getElementById('cart-icon').addEventListener('click', toggleCart);
+            document.getElementById('close-cart').addEventListener('click', toggleCart);
+            cartOverlayEl.addEventListener('click', toggleCart);
+        }
+
+        function toggleCart() {
+            cartSidebarEl.classList.toggle('open');
+            cartOverlayEl.classList.toggle('active');
+            
+            // 防止背景滾動
+            if (cartSidebarEl.classList.contains('open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        }
+
+        // 加入購物車
+        function addToCart(productId) {
+            const product = productsData.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartUI();
+            showToast(`已將 ${product.name} 加入購物車`);
+        }
+
+        // 變更數量
+        function changeQuantity(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCartUI();
+                }
+            }
+        }
+
+        // 移除商品
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        }
+
+        // 更新購物車畫面與總金額
+        function updateCartUI() {
+            // 更新圖示角標
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartBadgeEl.textContent = totalItems;
+            if (totalItems > 0) {
+                cartBadgeEl.classList.add('active');
+            } else {
+                cartBadgeEl.classList.remove('active');
+            }
+
+            // 更新列表
+            if (cart.length === 0) {
+                cartItemsContainerEl.innerHTML = '<div class="empty-cart">您的購物車是空的，快去挑選喜歡的商品吧！</div>';
+                cartTotalPriceEl.textContent = 'NT$ 0';
+                return;
+            }
+
+            let html = '';
+            let totalPrice = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                const formatPrice = new Intl.NumberFormat('zh-TW').format(itemTotal);
+
+                html += `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-img">
+                        <div class="cart-item-info">
+                            <div>
+                                <h4 class="cart-item-title">${item.name}</h4>
+                                <span class="cart-item-price">NT$ ${new Intl.NumberFormat('zh-TW').format(item.price)}</span>
+                            </div>
+                            <div class="cart-item-actions">
+                                <div class="quantity-control">
+                                    <button class="qty-btn" onclick="changeQuantity(${item.id}, -1)">-</button>
+                                    <span class="qty-display">${item.quantity}</span>
+                                    <button class="qty-btn" onclick="changeQuantity(${item.id}, 1)">+</button>
+                                </div>
+                                <button class="btn-remove" onclick="removeFromCart(${item.id})">移除</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartItemsContainerEl.innerHTML = html;
+            cartTotalPriceEl.textContent = `NT$ ${new Intl.NumberFormat('zh-TW').format(totalPrice)}`;
+        }
+
+        // 模擬結帳
+        function checkout() {
+            if (cart.length === 0) {
+                showToast("購物車內沒有商品喔！");
+                return;
+            }
+            toggleCart();
+            showToast("訂單已送出！感謝您的購買！(此為測試版)", 3000);
+            cart = [];
+            updateCartUI();
+        }
+
+        // 自訂提示框 (取代 alert)
+        function showToast(message, duration = 2500) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Trigger reflow for animation
+            setTimeout(() => toast.classList.add('show'), 10);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400); // Wait for transition to finish
+            }, duration);
+        }
+
+        // 啟動應用
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
